@@ -194,6 +194,15 @@ def upload_to_gcs(file_path: str, bucket_name: str, destination_blob_name: str):
 
 if __name__ == "__main__":
     latest = get_latest_month()
+    
+    state_file = "last_processed_month.txt"
+    if os.path.exists(state_file):
+        with open(state_file, "r") as f:
+            last_processed = f.read().strip()
+        if latest == last_processed:
+            print(f"Data for {latest} has already been processed. Nothing to do.")
+            exit(0)
+            
     download_and_process_month(latest)
     
     app_env = os.environ.get("APP_ENV", "local")
@@ -205,4 +214,9 @@ if __name__ == "__main__":
         print("Warning: APP_ENV is production but GCS_BUCKET_NAME is not set. Skipping upload.")
     else:
         print("Running in local mode. Skipping GCS upload.")
+        
+    # Record successful completion
+    with open(state_file, "w") as f:
+        f.write(latest)
+
 
