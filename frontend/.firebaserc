@@ -1,5 +1,15 @@
 {
   "projects": {
     "default": "mvp-demos-sdm-1"
-  }
+  },
+  "targets": {
+    "mvp-demos-sdm-1": {
+      "hosting": {
+        "crime-dashboard": [
+          "crime-dashboard-sdm-1"
+        ]
+      }
+    }
+  },
+  "etags": {}
 }
