@@ -57,7 +57,7 @@ export default function App() {
   const isZoomedIn = zoom >= 13;
 
   return (
-    <div className="flex h-screen bg-slate-100 flex-col overflow-hidden">
+    <div className="flex h-dvh bg-slate-100 flex-col overflow-hidden">
       {/* Header */}
       {/* Phones: brand or menu and search above full-width tabs. From sm: a single row. */}
       <header className="bg-slate-900 text-white pt-2 sm:pt-3 md:pt-4 px-3 md:px-4 shadow-md flex flex-wrap sm:flex-nowrap items-end justify-between gap-x-2 sm:gap-x-3 z-[2000] border-b border-slate-200">
