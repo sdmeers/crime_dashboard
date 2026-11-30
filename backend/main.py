@@ -1,5 +1,6 @@
 from fastapi import FastAPI, Query, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 import httpx
 import json
 import hashlib
@@ -27,6 +28,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Crime data shrinks to about a seventh of its size, which keeps network egress down
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 POLICE_API_BASE = "https://data.police.uk/api"
 
@@ -87,6 +91,16 @@ import asyncio
 from datetime import datetime
 from dateutil.relativedelta import relativedelta
 
+def summarise_month(month: str, crimes: list | dict) -> dict:
+    if not isinstance(crimes, list):
+        crimes = []
+    category_counts = {}
+    for c in crimes:
+        cat = c.get("category")
+        if cat:
+            category_counts[cat] = category_counts.get(cat, 0) + 1
+    return {"month": month, "total": len(crimes), **category_counts}
+
 @app.get("/api/historical-crimes")
 async def get_historical_crimes(poly: str):
     # Fetch last updated date to know where to start
@@ -108,7 +122,9 @@ async def get_historical_crimes(poly: str):
         for attempt in range(3):
             async with sem:
                 try:
-                    return await fetch_police_data("crimes-street/all-crime", {"poly": poly, "date": month})
+                    crimes = await fetch_police_data("crimes-street/all-crime", {"poly": poly, "date": month})
+                    # Keep only the counts: a year of raw data for a busy area is over 100 MB
+                    return summarise_month(month, crimes)
                 except Exception as e:
                     if attempt == 2:
                         return e
@@ -126,23 +142,8 @@ async def get_historical_crimes(poly: str):
             historical_data.append({"month": month, "total": None, "antiSocial": None, "violent": None})
             continue
             
-        crimes = res if isinstance(res, list) else []
-        total = len(crimes)
-        
-        category_counts = {}
-        for c in crimes:
-            cat = c.get("category")
-            if cat:
-                # Format to match frontend stringToColour logic if needed, but returning raw category is fine.
-                category_counts[cat] = category_counts.get(cat, 0) + 1
-        
-        month_data = {
-            "month": month,
-            "total": total
-        }
-        month_data.update(category_counts)
-        historical_data.append(month_data)
-        
+        historical_data.append(res)
+
     return historical_data
 
 from fastapi.responses import RedirectResponse
