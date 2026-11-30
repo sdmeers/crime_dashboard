@@ -3,6 +3,7 @@ import hashlib
 import json
 import logging
 import time
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from google.cloud import firestore
@@ -33,7 +34,10 @@ class FirestoreCache(CacheRepository):
         if doc.exists:
             data = doc.to_dict()
             # Explicit TTL check to handle Firestore's deletion delay
-            if data.get("expires_at", 0) > time.time():
+            expires_at = data.get("expires_at", 0)
+            if isinstance(expires_at, datetime):
+                expires_at = expires_at.timestamp()
+            if expires_at > time.time():
                 if "value_gz" in data:
                     return json.loads(gzip.decompress(data["value_gz"]))
                 # Entries written before compression was added
@@ -52,7 +56,8 @@ class FirestoreCache(CacheRepository):
         hashed_key = self._hash_key(key)
         doc_ref = self.db.collection(self.collection_name).document(hashed_key)
 
-        expires_at = int(time.time() + ttl_seconds)
+        # Firestore's TTL policy only deletes documents whose expiry is a timestamp
+        expires_at = datetime.now(UTC) + timedelta(seconds=ttl_seconds)
 
         await doc_ref.set(
             {

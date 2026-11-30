@@ -3,6 +3,7 @@
 import asyncio
 import json
 import time
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -117,3 +118,24 @@ def test_value_too_large_even_compressed_is_not_cached(cache, caplog):
 
     assert asyncio.run(cache.get("key")) is None
     assert "too large to cache" in caplog.text
+
+
+def test_expiry_is_stored_as_a_timestamp_so_firestore_ttl_deletes_it(cache):
+    before = datetime.now(UTC)
+
+    asyncio.run(cache.set("key", [1], ttl_seconds=60))
+
+    expires_at = cache.db.docs[cache._hash_key("key")]["expires_at"]
+    assert isinstance(expires_at, datetime)
+    assert expires_at.tzinfo is not None
+    assert before + timedelta(seconds=59) < expires_at < before + timedelta(seconds=70)
+
+
+def test_numeric_expiry_from_older_entries_is_still_honoured(cache):
+    cache.db.docs[cache._hash_key("old")] = {
+        "key": "old",
+        "value": "[1]",
+        "expires_at": int(time.time()) - 60,
+    }
+
+    assert asyncio.run(cache.get("old")) is None
