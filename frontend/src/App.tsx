@@ -59,49 +59,52 @@ export default function App() {
   return (
     <div className="flex h-screen bg-slate-100 flex-col overflow-hidden">
       {/* Header */}
-      <header className="bg-slate-900 text-white pt-3 md:pt-4 px-3 md:px-4 shadow-md flex items-end justify-between z-[2000] border-b border-slate-200">
-        <div className="flex items-center pb-2 md:pb-3">
+      {/* Phones: brand or menu and search above full-width tabs. From sm: a single row. */}
+      <header className="bg-slate-900 text-white pt-2 sm:pt-3 md:pt-4 px-3 md:px-4 shadow-md flex flex-wrap sm:flex-nowrap items-end justify-between gap-x-2 sm:gap-x-3 z-[2000] border-b border-slate-200">
+        <div className="flex items-center gap-2 shrink-0 min-h-[44px] mb-2 md:mb-3">
           {activeTab === 'map' && (
             <button 
-              className="md:hidden p-1 mr-1 text-slate-300 hover:text-white"
+              className="md:hidden h-11 w-11 -ml-2 flex items-center justify-center text-slate-300 hover:text-white"
               onClick={() => setIsMobileMenuOpen(true)}
               aria-label="Open menu"
             >
               <Menu className="h-6 w-6" />
             </button>
           )}
-          <Shield className="h-5 w-5 md:h-6 md:w-6 text-blue-400 shrink-0" />
-          <h1 className="text-base md:text-xl font-bold tracking-tight hidden md:block mr-8">UK Crime Dashboard</h1>
+          <Shield className={`h-6 w-6 text-blue-400 shrink-0 ${activeTab === 'map' ? 'hidden sm:block' : ''}`} />
+          <h1 className={`text-lg lg:text-xl font-bold tracking-tight whitespace-nowrap lg:mr-6 lg:block ${activeTab === 'map' ? 'hidden' : 'sm:hidden'}`}>UK Crime Dashboard</h1>
         </div>
           
         {/* Tabs */}
-        <div className="flex space-x-1 flex-1">
+        <div className="flex space-x-1 order-last basis-full sm:order-none sm:basis-auto sm:flex-1">
           <button
             onClick={() => setActiveTab('overview')}
-            className={`flex items-center px-4 py-2.5 text-sm font-medium rounded-t-lg transition-colors border-t border-x ${
+            className={`flex flex-1 sm:flex-none items-center justify-center whitespace-nowrap px-4 py-2.5 text-sm font-medium rounded-t-lg transition-colors border-t border-x ${
               activeTab === 'overview' ? 'bg-slate-100 text-slate-900 border-slate-200 z-10' : 'bg-slate-800 text-slate-400 border-transparent hover:bg-slate-700 hover:text-white'
             }`}
             style={{ marginBottom: activeTab === 'overview' ? '-1px' : '0' }}
           >
             <BarChart3 className="w-4 h-4 mr-2" />
-            <span className="hidden sm:inline">National Overview</span>
-            <span className="sm:hidden">Overview</span>
+            <span className="hidden lg:inline">National Overview</span>
+            <span className="lg:hidden">Overview</span>
           </button>
           <button
             onClick={() => setActiveTab('map')}
-            className={`flex items-center px-4 py-2.5 text-sm font-medium rounded-t-lg transition-colors border-t border-x ${
+            className={`flex flex-1 sm:flex-none items-center justify-center whitespace-nowrap px-4 py-2.5 text-sm font-medium rounded-t-lg transition-colors border-t border-x ${
               activeTab === 'map' ? 'bg-slate-100 text-slate-900 border-slate-200 z-10' : 'bg-slate-800 text-slate-400 border-transparent hover:bg-slate-700 hover:text-white'
             }`}
             style={{ marginBottom: activeTab === 'map' ? '-1px' : '0' }}
           >
             <MapIcon className="w-4 h-4 mr-2" />
-            <span className="hidden sm:inline">Interactive Map</span>
-            <span className="sm:hidden">Map</span>
+            <span className="hidden lg:inline">Interactive Map</span>
+            <span className="lg:hidden">Map</span>
           </button>
         </div>
-        <div className="flex items-center space-x-2 md:space-x-4 justify-end pb-2 md:pb-3 ml-2">
-          {activeTab === 'map' ? <SearchBar onSearch={handleSearch} /> : <div className="min-h-[44px]"></div>}
-        </div>
+        {activeTab === 'map' && (
+          <div className="flex-1 sm:flex-none min-w-0 mb-2 md:mb-3">
+            <SearchBar onSearch={handleSearch} />
+          </div>
+        )}
       </header>
 
       {/* Main Content */}

@@ -194,9 +194,9 @@ export default function Overview() {
         <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-2">
             <h1 className="text-2xl md:text-3xl font-bold text-slate-800 flex items-center flex-wrap">
-              UK Crime Overview - 
+              <span className="mr-2">UK Crime Overview -</span>
               <select 
-                className="ml-2 bg-transparent text-slate-800 font-bold outline-none cursor-pointer"
+                className="bg-transparent text-slate-800 font-bold outline-none cursor-pointer"
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(e.target.value)}
               >

@@ -352,7 +352,7 @@ export default function MapComponent({ searchLocation, zoom, layers, selectedMon
         </div>
       )}
       {!loading && loadError && zoom >= 13 && (
-        <div role="alert" className="absolute top-4 left-1/2 -translate-x-1/2 z-[1000] bg-amber-50 border border-amber-200 px-4 py-2 rounded-md shadow-md text-sm font-semibold text-amber-800">
+        <div role="alert" className="absolute top-4 left-1/2 -translate-x-1/2 w-max max-w-[calc(100%-7rem)] text-center z-[1000] bg-amber-50 border border-amber-200 px-4 py-2 rounded-md shadow-md text-sm font-semibold text-amber-800">
           {loadError}
         </div>
       )}
