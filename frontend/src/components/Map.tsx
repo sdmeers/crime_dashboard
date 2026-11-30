@@ -182,38 +182,43 @@ export default function MapComponent({ searchLocation, zoom, layers, selectedMon
   const [outcomes, setOutcomes] = useState<any[]>([]);
   const [currentPoly, setCurrentPoly] = useState<string>('');
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState('');
   const [historicalData, setHistoricalData] = useState<any[]>([]);
   const [historicalLoading, setHistoricalLoading] = useState(false);
 
   const fetchPolyData = async (poly: string) => {
     if (!selectedMonth || zoom < 13) return;
     setLoading(true);
-    
-    try {
-      const promises = [];
-      if (layers.crimes || layers.heatmap || layers.activeAnalytic === 'crimeChart') {
-        promises.push(fetch(`${import.meta.env.VITE_API_BASE_URL}/api/crimes?poly=${poly}&date=${selectedMonth}`).then(res => res.json()));
-      } else promises.push(Promise.resolve([]));
-      
-      if (layers.stops) {
-        promises.push(fetch(`${import.meta.env.VITE_API_BASE_URL}/api/stops?poly=${poly}&date=${selectedMonth}`).then(res => res.json()));
-      } else promises.push(Promise.resolve([]));
+    setLoadError('');
 
-      if (layers.outcomes || layers.activeAnalytic === 'outcomeChart') {
-        promises.push(fetch(`${import.meta.env.VITE_API_BASE_URL}/api/outcomes?poly=${poly}&date=${selectedMonth}`).then(res => res.json()));
-      } else promises.push(Promise.resolve([]));
+    // A failed layer loads as empty, so markers from a previous view are not left behind
+    const loadLayer = async (wanted: boolean, name: string) => {
+      if (!wanted) return [];
+      try {
+        const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/${name}?poly=${poly}&date=${selectedMonth}`);
+        if (res.status === 503) {
+          setLoadError('Too much data for this area, or Police.uk is unavailable. Try zooming in.');
+          return [];
+        }
+        if (!res.ok) throw new Error(`${name} request failed with status ${res.status}`);
+        return await res.json();
+      } catch (err) {
+        console.error("Error fetching map data", err);
+        setLoadError(`Could not load ${name} for this area. Try zooming in, or try again later.`);
+        return [];
+      }
+    };
 
-      const [crimesData, stopsData, outcomesData] = await Promise.all(promises);
-      
-      if (Array.isArray(crimesData)) setCrimes(crimesData);
-      if (Array.isArray(stopsData)) setStops(stopsData);
-      if (Array.isArray(outcomesData)) setOutcomes(outcomesData);
-      
-    } catch (err) {
-      console.error("Error fetching map data", err);
-    } finally {
-      setLoading(false);
-    }
+    const [crimesData, stopsData, outcomesData] = await Promise.all([
+      loadLayer(layers.crimes || layers.heatmap || layers.activeAnalytic === 'crimeChart', 'crimes'),
+      loadLayer(layers.stops, 'stops'),
+      loadLayer(layers.outcomes || layers.activeAnalytic === 'outcomeChart', 'outcomes'),
+    ]);
+
+    if (Array.isArray(crimesData)) setCrimes(crimesData);
+    if (Array.isArray(stopsData)) setStops(stopsData);
+    if (Array.isArray(outcomesData)) setOutcomes(outcomesData);
+    setLoading(false);
   };
 
   useEffect(() => {
@@ -344,6 +349,11 @@ export default function MapComponent({ searchLocation, zoom, layers, selectedMon
       {loading && (
         <div className="absolute top-4 right-4 z-[1000] bg-white px-4 py-2 rounded-md shadow-md text-sm font-semibold text-blue-600">
           Loading Data...
+        </div>
+      )}
+      {!loading && loadError && zoom >= 13 && (
+        <div role="alert" className="absolute top-4 left-1/2 -translate-x-1/2 z-[1000] bg-amber-50 border border-amber-200 px-4 py-2 rounded-md shadow-md text-sm font-semibold text-amber-800">
+          {loadError}
         </div>
       )}
       <MapContainer center={[54.5, -2.5]} zoom={6} style={{ height: '100%', width: '100%' }}>
