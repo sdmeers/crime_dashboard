@@ -27,7 +27,7 @@ The application uses a hybrid cloud architecture designed to leverage GCP's Alwa
 ## 2. Deployment Details
 
 *   **GCP Project ID:** `mvp-demos-sdm-1`
-*   **Frontend URL (Firebase):** [https://mvp-demos-sdm-1.web.app](https://mvp-demos-sdm-1.web.app)
+*   **Frontend URL (Firebase):** [https://crime-dashboard-sdm-1.web.app](https://crime-dashboard-sdm-1.web.app)
 *   **Backend API URL (Cloud Run):** `https://crime-dashboard-backend-1045084761448.europe-west2.run.app`
 *   **Public Storage Bucket:** `crime-dashboard-stats-data-sdm-1`
 *   **Service Account (for Local Uploads):** `laptop-uploader@mvp-demos-sdm-1.iam.gserviceaccount.com`
@@ -80,8 +80,12 @@ gcloud run deploy crime-dashboard-backend \
   --region europe-west2 \
   --allow-unauthenticated \
   --max-instances 2 \
-  --memory 256Mi \
-  --set-env-vars="APP_ENV=production,PUBLIC_STATS_URL=https://storage.googleapis.com/crime-dashboard-stats-data-sdm-1/stats.json,FIREBASE_HOSTING_URL=https://mvp-demos-sdm-1.web.app"
+  --memory 256Mi
+```
+
+Cloud Run keeps the service's existing environment variables. Don't add `--set-env-vars` to an update: it replaces them all, including any not listed. It is only needed when creating the service from scratch:
+```bash
+  --set-env-vars="APP_ENV=production,PUBLIC_STATS_URL=https://storage.googleapis.com/crime-dashboard-stats-data-sdm-1/stats.json,FIREBASE_HOSTING_URL=https://crime-dashboard-sdm-1.web.app"
 ```
 
 ### Viewing Logs
